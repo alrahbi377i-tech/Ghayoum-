@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول | مساحة المذاكرة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #087071;
+            --secondary: #129c9d;
+            --accent: #ff9f1c;
+            --bg-light: #f0f4f8;
+            --text-dark: #2d3748;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+
+        body {
+            background-color: var(--bg-light);
+            background-image: linear-gradient(135deg, rgba(8, 112, 113, 0.9), rgba(18, 156, 157, 0.9)), url('https://www.transparenttextures.com/patterns/cubes.png');
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-dark);
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            backdrop-filter: blur(15px);
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .icon-circle {
+            width: 100px;
+            height: 100px;
+            background: rgba(8, 112, 113, 0.1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            font-size: 3rem;
+            color: var(--primary);
+            box-shadow: 0 0 20px rgba(8, 112, 113, 0.2);
+        }
+
+        .login-card h1 {
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .login-card p {
+            color: #555;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .input-group i {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary);
+            font-size: 1.2rem;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 18px 50px 18px 20px;
+            border-radius: 15px;
+            border: 2px solid rgba(8, 112, 113, 0.2);
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .login-card input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(8, 112, 113, 0.15);
+            background: white;
+        }
+
+        .btn-start {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(8, 112, 113, 0.3);
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(8, 112, 113, 0.4);
+        }
+
+        /* رسالة الخطأ */
+        #errorMsg {
+            color: #ff4757;
+            font-size: 0.9rem;
+            margin-top: -15px;
+            margin-bottom: 15px;
+            display: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="icon-circle">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+        <h1>بوابة مساحة المذاكرة</h1>
+        <p>خطوتك الأولى نحو التفوق والنجاح</p>
+
+        <div class="input-group">
+            <i class="fas fa-user-edit"></i>
+            <input type="text" id="studentName" placeholder="أدخل اسمك الثلاثي هنا..." autocomplete="off">
+        </div>
+        <div id="errorMsg">يرجى كتابة اسمك بشكل صحيح (الاسم الأول والأخير على الأقل)</div>
+
+        <button class="btn-start" onclick="enterPortal()">
+            دخول للمنصة <i class="fas fa-arrow-left"></i>
+        </button>
+    </div>
+
+    <script>
+        // التحقق مما إذا كان الطالب مسجلاً مسبقاً وتحويله تلقائياً
+        window.onload = function() {
+            if(localStorage.getItem('studentFullName')) {
+                window.location.href = 'main.html';
+            }
+        };
+
+        function enterPortal() {
+            const nameInput = document.getElementById('studentName').value.trim();
+            const errorMsg = document.getElementById('errorMsg');
+            
+            // التحقق من أن الاسم يتكون من كلمتين على الأقل
+            if (nameInput.split(' ').length < 2) {
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            // حفظ الاسم في الذاكرة والانتقال للصفحة الرئيسية
+            localStorage.setItem('studentFullName', nameInput);
+            window.location.href = 'main.html'; // تأكد أن الصفحة الثانية اسمها main.html
+        }
+
+        // تفعيل زر الدخول عند الضغط على Enter
+        document.getElementById('studentName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                enterPortal();
+            }
+        });
+    </script>
+</body>
+</html>

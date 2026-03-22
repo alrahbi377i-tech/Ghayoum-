@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكتبة الملفات | منصة الإنجاز</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { 
+            --primary: #087071; --secondary: #129c9d; --accent: #ff9f1c; 
+            --bg-light: #f4f7f6; --text-dark: #2d3748; 
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        [data-theme="dark"] {
+            --primary: #129c9d; --secondary: #087071; --bg-light: #0f172a;
+            --text-dark: #f8fafc; --card-bg: rgba(30, 41, 59, 0.85);
+            --shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        
+        body { 
+            background-color: var(--bg-light); color: var(--text-dark); 
+            background-image: radial-gradient(var(--secondary) 0.5px, transparent 0.5px), radial-gradient(var(--secondary) 0.5px, var(--bg-light) 0.5px); 
+            background-size: 20px 20px; min-height: 100vh; padding-bottom: 60px;
+        }
+
+        /* Navbar */
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; background: var(--card-bg); backdrop-filter: blur(15px); box-shadow: var(--shadow); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        .logo-text { font-size: 1.5rem; font-weight: 900; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .nav-actions { display: flex; gap: 15px; align-items: center; }
+        .btn-icon { background: rgba(8, 112, 113, 0.1); border: none; font-size: 1.2rem; color: var(--primary); width: 45px; height: 45px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; text-decoration: none; }
+        .btn-icon:hover { background: var(--primary); color: white; transform: scale(1.1) rotate(5deg); box-shadow: 0 5px 15px rgba(8, 112, 113, 0.3); }
+
+        /* Header */
+        .header-title { text-align: center; margin: 40px 0 10px; font-size: 3rem; font-weight: 900; background: linear-gradient(45deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: fadeInDown 0.8s; }
+        .header-desc { text-align: center; color: var(--text-dark); opacity: 0.8; margin-bottom: 40px; font-size: 1.2rem; animation: fadeInDown 1s; }
+
+        /* Upload Section */
+        .upload-section { max-width: 650px; margin: 0 auto 50px; background: var(--card-bg); padding: 40px; border-radius: 25px; box-shadow: var(--shadow); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); animation: riseUp 1s; position: relative; overflow: hidden; }
+        .upload-section::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,159,28,0.05) 0%, transparent 60%); z-index: -1; animation: rotate 15s linear infinite; }
+        
+        .upload-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; color: var(--primary); }
+        .upload-header i { font-size: 2rem; color: var(--accent); }
+
+        .input-group { margin-bottom: 20px; position: relative; }
+        .input-group input, .input-group select { width: 100%; padding: 15px 20px; border-radius: 15px; border: 2px solid rgba(8, 112, 113, 0.1); background: rgba(255,255,255,0.5); font-family: 'Cairo'; font-size: 1.1rem; color: var(--text-dark); outline: none; font-weight: 600; }
+        .input-group input:focus, .input-group select:focus { border-color: var(--primary); background: transparent; box-shadow: 0 0 15px rgba(8, 112, 113, 0.1); transform: translateY(-2px); }
+        
+        /* Drag & Drop Area */
+        .file-upload-wrapper { position: relative; border: 3px dashed rgba(8, 112, 113, 0.3); border-radius: 20px; padding: 40px 20px; text-align: center; background: rgba(8, 112, 113, 0.02); cursor: pointer; margin-bottom: 20px; }
+        .file-upload-wrapper:hover { border-color: var(--accent); background: rgba(255, 159, 28, 0.05); transform: scale(1.02); }
+        .file-upload-wrapper i { font-size: 3rem; color: var(--secondary); margin-bottom: 15px; transition: transform 0.3s; }
+        .file-upload-wrapper:hover i { transform: translateY(-10px); color: var(--accent); }
+        .file-upload-wrapper p { font-weight: bold; color: var(--primary); font-size: 1.1rem; }
+        .file-upload-wrapper input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+        .or-divider { text-align: center; margin: 20px 0; font-weight: 900; color: var(--text-dark); opacity: 0.5; position: relative; }
+        .or-divider::before, .or-divider::after { content: ''; position: absolute; top: 50%; width: 40%; height: 2px; background: rgba(0,0,0,0.1); }
+        .or-divider::before { left: 0; } .or-divider::after { right: 0; }
+        
+        .btn-upload { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 15px; width: 100%; border-radius: 15px; font-weight: 900; font-size: 1.2rem; cursor: pointer; box-shadow: 0 10px 20px rgba(8, 112, 113, 0.3); display: flex; justify-content: center; align-items: center; gap: 10px; }
+        .btn-upload:hover { transform: translateY(-5px); box-shadow: 0 15px 25px rgba(8, 112, 113, 0.4); background: linear-gradient(45deg, var(--secondary), var(--primary)); }
+
+        /* Filter & Search */
+        .library-controls { max-width: 1100px; margin: 0 auto 30px; padding: 0 20px; display: flex; flex-direction: column; gap: 20px; }
+        .search-bar { width: 100%; position: relative; }
+        .search-bar input { width: 100%; padding: 15px 20px 15px 50px; border-radius: 20px; border: none; background: var(--card-bg); box-shadow: var(--shadow); font-size: 1.1rem; color: var(--text-dark); font-weight: bold; outline: none; }
+        .search-bar i { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--primary); font-size: 1.2rem; }
+        .search-bar input:focus { box-shadow: 0 10px 30px rgba(8, 112, 113, 0.2); transform: scale(1.01); }
+
+        .filter-chips { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; }
+        .filter-chips::-webkit-scrollbar { height: 6px; }
+        .filter-chips::-webkit-scrollbar-thumb { background: rgba(8, 112, 113, 0.2); border-radius: 10px; }
+        .chip { padding: 8px 20px; background: var(--card-bg); border: 2px solid transparent; border-radius: 20px; cursor: pointer; font-weight: bold; color: var(--text-dark); white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .chip:hover, .chip.active { background: var(--primary); color: white; transform: translateY(-3px); box-shadow: 0 8px 15px rgba(8, 112, 113, 0.3); }
+
+        /* Grid & Cards */
+        .summaries-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        .summary-card { background: var(--card-bg); border-radius: 20px; padding: 25px; box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,0.4); position: relative; overflow: hidden; backdrop-filter: blur(5px); animation: fadeIn 0.5s ease forwards; display: flex; flex-direction: column; }
+        .summary-card::before { content: ''; position: absolute; top: 0; right: 0; width: 6px; height: 100%; background: linear-gradient(to bottom, var(--accent), var(--primary)); }
+        .summary-card:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 20px 40px rgba(8, 112, 113, 0.15); }
+        
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+        .subj-icon-wrapper { width: 50px; height: 50px; background: rgba(8, 112, 113, 0.1); border-radius: 15px; display: flex; justify-content: center; align-items: center; font-size: 1.5rem; color: var(--primary); }
+        .summary-subj { background: rgba(255, 159, 28, 0.1); color: var(--accent); padding: 5px 12px; border-radius: 15px; font-size: 0.85rem; font-weight: 900; }
+        
+        .summary-title { font-size: 1.3rem; color: var(--primary); font-weight: 900; margin-bottom: 10px; line-height: 1.4; flex-grow: 1; }
+        .summary-author { font-size: 0.95rem; color: var(--text-dark); opacity: 0.7; margin-bottom: 20px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        
+        .card-actions { display: flex; gap: 10px; margin-top: auto; }
+        .btn-download { flex-grow: 1; background: rgba(8, 112, 113, 0.05); border: 2px solid var(--primary); color: var(--primary); text-decoration: none; padding: 10px; border-radius: 12px; font-weight: 900; text-align: center; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn-download:hover { background: var(--primary); color: white; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(8, 112, 113, 0.2); }
+        
+        .btn-delete-sum { background: rgba(255, 71, 87, 0.1); color: #ff4757; border: 2px solid transparent; width: 45px; border-radius: 12px; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 1.1rem; }
+        .btn-delete-sum:hover { background: #ff4757; color: white; transform: scale(1.05) rotate(5deg); box-shadow: 0 5px 15px rgba(255, 71, 87, 0.3); }
+
+        .empty-state { text-align: center; grid-column: 1 / -1; padding: 60px 20px; background: var(--card-bg); border-radius: 25px; box-shadow: var(--shadow); border: 2px dashed rgba(8, 112, 113, 0.2); }
+        .empty-state i { font-size: 5rem; color: var(--secondary); opacity: 0.5; margin-bottom: 20px; animation: float 3s infinite ease-in-out; }
+        .empty-state h3 { font-size: 1.5rem; color: var(--primary); margin-bottom: 10px; }
+        .empty-state p { color: var(--text-dark); opacity: 0.7; font-size: 1.1rem; }
+
+        /* Toast Notifications */
+        .toast-container { position: fixed; bottom: 30px; left: 30px; display: flex; flex-direction: column; gap: 15px; z-index: 999999; }
+        .toast { background: var(--card-bg); border-right: 5px solid var(--accent); padding: 15px 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 15px; backdrop-filter: blur(10px); transform: translateX(-150%); opacity: 0; min-width: 300px; }
+        .toast.show { transform: translateX(0); opacity: 1; }
+        .toast.error { border-right-color: #ff4757; }
+        .toast.error .toast-icon { color: #ff4757; }
+        .toast-icon { font-size: 1.8rem; color: var(--accent); }
+        .toast-content h4 { color: var(--primary); margin-bottom: 5px; font-size: 1.1rem; font-weight: 800; }
+        .toast-content p { color: var(--text-dark); font-size: 0.9rem; font-weight: 600; }
+
+        /* Animations */
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes riseUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 600px) {
+            .upload-section { padding: 25px; border-radius: 15px; }
+            .header-title { font-size: 2.2rem; }
+            .toast-container { left: 10px; bottom: 10px; right: 10px; }
+            .toast { min-width: auto; width: 100%; border-right: none; border-bottom: 5px solid var(--accent); transform: translateY(150%); }
+            .toast.show { transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo-text"><i class="fas fa-layer-group" style="color: var(--accent);"></i> المكتبة</div>
+        <div class="nav-actions">
+            <button class="btn-icon" onclick="toggleTheme()"><i class="fas fa-moon" id="themeIcon"></i></button>
+            <a href="main.html" class="btn-icon" title="العودة"><i class="fas fa-arrow-right"></i></a>
+        </div>
+    </nav>
+
+    <h1 class="header-title">شارك علمك، وضاعف أثرك</h1>
+    <p class="header-desc">ارفع ملخصاتك، أو اكتشف إبداعات زملائك في مساحة مصممة للتفوق.</p>
+
+    <div class="upload-section">
+        <div class="upload-header">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <h2>إضافة ملف جديد</h2>
+        </div>
+        
+        <div class="input-group">
+            <input type="text" id="sumTitle" placeholder="أدخل عنواناً واضحاً للملخص (مثال: قوانين نيوتن)...">
+        </div>
+        
+        <div class="input-group">
+            <select id="sumSubject">
+                <option value="الفيزياء">الفيزياء ⚛️</option>
+                <option value="الأحياء">الأحياء 🧬</option>
+                <option value="الكيمياء">الكيمياء 🧪</option>
+                <option value="الرياضيات">الرياضيات ➗</option>
+                <option value="اللغة العربية">اللغة العربية 📖</option>
+                <option value="اللغة الإنجليزية">اللغة الإنجليزية 🔠</option>
+                <option value="التربية الإسلامية">التربية الإسلامية 🕌</option>
+                <option value="دراسات اجتماعية">دراسات اجتماعية 🌍</option>
+            </select>
+        </div>
+        
+        <div class="file-upload-wrapper" onclick="document.getElementById('sumFile').click()">
+            <i class="fas fa-file-pdf" id="fileIcon"></i>
+            <p id="fileNameDisplay">اضغط هنا لاختيار ملف (PDF, Image, Doc)</p>
+            <input type="file" id="sumFile" accept=".pdf,.doc,.docx,.jpg,.png" onchange="updateFileName()">
+        </div>
+        
+        <div class="or-divider">أو عبر رابط</div>
+        
+        <div class="input-group">
+            <input type="url" id="sumLink" placeholder="📎 الصق رابط درايف أو موقع خارجي هنا...">
+        </div>
+        
+        <button class="btn-upload" onclick="addSummary()">نشر في المكتبة <i class="fas fa-rocket"></i></button>
+    </div>
+
+    <div class="library-controls">
+        <div class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="ابحث عن ملخص، درس، أو اسم طالب..." onkeyup="filterSummaries()">
+        </div>
+        <div class="filter-chips" id="filterContainer">
+            <div class="chip active" onclick="setFilter('الكل', this)">الكل 🌟</div>
+            <div class="chip" onclick="setFilter('الفيزياء', this)">الفيزياء ⚛️</div>
+            <div class="chip" onclick="setFilter('الرياضيات', this)">الرياضيات ➗</div>
+            <div class="chip" onclick="setFilter('الأحياء', this)">الأحياء 🧬</div>
+            <div class="chip" onclick="setFilter('الكيمياء', this)">الكيمياء 🧪</div>
+            <div class="chip" onclick="setFilter('اللغة العربية', this)">اللغة العربية 📖</div>
+            <div class="chip" onclick="setFilter('اللغة الإنجليزية', this)">الإنجليزية 🔠</div>
+        </div>
+    </div>
+
+    <div class="summaries-grid" id="summariesGrid"></div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        const studentName = localStorage.getItem('studentFullName') || "طالب مبدع";
+        let summaries = JSON.parse(localStorage.getItem('studentSummaries')) || [];
+        let currentFilter = 'الكل';
+
+        // دالة لعرض اسم الملف المختار
+        function updateFileName() {
+            const fileInput = document.getElementById('sumFile');
+            const display = document.getElementById('fileNameDisplay');
+            const icon = document.getElementById('fileIcon');
+            if(fileInput.files.length > 0) {
+                display.textContent = "تم اختيار: " + fileInput.files[0].name;
+                display.style.color = "var(--accent)";
+                icon.className = "fas fa-check-circle";
+                icon.style.color = "var(--accent)";
+            } else {
+                display.textContent = "اضغط هنا لاختيار ملف (PDF, Image, Doc)";
+                display.style.color = "var(--primary)";
+                icon.className = "fas fa-file-pdf";
+                icon.style.color = "var(--secondary)";
+            }
+        }
+
+        // تحديد الأيقونة المناسبة للمادة
+        function getSubjectIcon(subject) {
+            if(subject.includes("فيزياء")) return "fa-atom";
+            if(subject.includes("أحياء")) return "fa-dna";
+            if(subject.includes("كيمياء")) return "fa-flask";
+            if(subject.includes("رياضيات")) return "fa-square-root-variable";
+            if(subject.includes("عربية")) return "fa-book-open";
+            if(subject.includes("إنجليزية")) return "fa-language";
+            if(subject.includes("إسلامية")) return "fa-mosque";
+            if(subject.includes("اجتماعية")) return "fa-globe-africa";
+            return "fa-file-alt";
+        }
+
+        // الفلترة بالبحث والأزرار
+        function setFilter(subj, element) {
+            currentFilter = subj;
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+            filterSummaries();
+        }
+
+        function filterSummaries() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            renderSummaries(query, currentFilter);
+        }
+
+        function renderSummaries(searchQuery = "", filterSubj = "الكل") {
+            const grid = document.getElementById('summariesGrid');
+            grid.innerHTML = '';
+            
+            let filtered = summaries.map((sum, index) => ({...sum, originalIndex: index})).reverse();
+
+            if (filterSubj !== "الكل") {
+                filtered = filtered.filter(s => s.subject.includes(filterSubj));
+            }
+
+            if (searchQuery !== "") {
+                filtered = filtered.filter(s => 
+                    s.title.toLowerCase().includes(searchQuery) || 
+                    s.author.toLowerCase().includes(searchQuery) ||
+                    s.subject.toLowerCase().includes(searchQuery)
+                );
+            }
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-folder-open"></i>
+                        <h3>لا توجد ملفات مطابقة</h3>
+                        <p>كن أنت المبادِر وأضف أول ملف في هذا القسم!</p>
+                    </div>`;
+                return;
+            }
+
+            filtered.forEach((sum) => {
+                let deleteHtml = '';
+                if (sum.author === studentName) {
+                    deleteHtml = `<button onclick="deleteSummary(${sum.originalIndex})" class="btn-delete-sum" title="حذف ملفي"><i class="fas fa-trash"></i></button>`;
+                }
+
+                grid.innerHTML += `
+                    <div class="summary-card">
+                        <div class="card-header">
+                            <div class="subj-icon-wrapper"><i class="fas ${getSubjectIcon(sum.subject)}"></i></div>
+                            <div class="summary-subj">${sum.subject}</div>
+                        </div>
+                        <div class="summary-title">${sum.title}</div>
+                        <div class="summary-author"><i class="fas fa-pen-nib"></i> ${sum.author}</div>
+                        <div class="card-actions">
+                            <a href="${sum.link}" download="${sum.title}" target="_blank" class="btn-download"><i class="fas fa-external-link-alt"></i> فتح / تحميل</a>
+                            ${deleteHtml}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function deleteSummary(index) {
+            if (confirm('هل أنت متأكد من حذف هذا الملف الخاص بك نهائياً؟')) {
+                summaries.splice(index, 1);
+                localStorage.setItem('studentSummaries', JSON.stringify(summaries));
+                filterSummaries();
+                showToast("تم الحذف", "لقد تم حذف الملف من المكتبة بنجاح.", "fas fa-trash-alt", false);
+            }
+        }
+
+        function addSummary() {
+            const title = document.getElementById('sumTitle').value.trim();
+            const subjectObj = document.getElementById('sumSubject');
+            const subject = subjectObj.options[subjectObj.selectedIndex].text; // حفظ الاسم مع الإيموجي
+            const linkInput = document.getElementById('sumLink').value.trim();
+            const fileInput = document.getElementById('sumFile');
+
+            if(!title) { showToast("خطأ", "يرجى كتابة عنوان للملخص!", "fas fa-exclamation-triangle", true); return; }
+            if(!linkInput && fileInput.files.length === 0) { showToast("خطأ", "يرجى إما رفع ملف أو وضع رابط!", "fas fa-exclamation-triangle", true); return; }
+
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const fileDataUrl = e.target.result;
+                    saveAndRender(title, subject, fileDataUrl);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                saveAndRender(title, subject, linkInput);
+            }
+        }
+
+        function saveAndRender(title, subject, link) {
+            summaries.push({ title, subject, author: studentName, link });
+            try {
+                localStorage.setItem('studentSummaries', JSON.stringify(summaries));
+                document.getElementById('sumTitle').value = '';
+                document.getElementById('sumLink').value = '';
+                document.getElementById('sumFile').value = '';
+                updateFileName(); // إعادة تعيين شكل الرفع
+                
+                // إعادة الفلتر للكل لرؤية الملف الجديد
+                setFilter('الكل', document.querySelector('.chip')); 
+                
+                showToast("عمل رائع! 🚀", "تم نشر ملفك في المكتبة بنجاح.", "fas fa-check-circle", false);
+            } catch (e) {
+                showToast("حجم زائد!", "الملف كبير جداً على الذاكرة المحلية، يرجى وضع رابط Google Drive بدلاً منه.", "fas fa-exclamation-circle", true);
+                summaries.pop();
+            }
+        }
+
+        function showToast(title, message, iconClass, isError) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${isError ? 'error' : ''}`;
+            toast.innerHTML = `
+                <div class="toast-icon"><i class="${iconClass}"></i></div>
+                <div class="toast-content">
+                    <h4>${title}</h4>
+                    <p>${message}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 500);
+            }, 5000);
+        }
+
+        function toggleTheme() {
+            let body = document.body, icon = document.getElementById('themeIcon');
+            if (body.getAttribute('data-theme') === 'dark') { body.removeAttribute('data-theme'); icon.className = 'fas fa-moon'; } 
+            else { body.setAttribute('data-theme', 'dark'); icon.className = 'fas fa-sun'; }
+        }
+
+        renderSummaries();
+    </script>
+</body>
+</html>

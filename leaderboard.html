@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة الصف العاشر | لوحة المتصدرين</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Tajawal:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #087071; --secondary: #129c9d; --accent: #ff9f1c;
+            --bg-light: #f0f4f8; --text-dark: #2d3748; --card-bg: rgba(255, 255, 255, 0.85);
+            --gold: #FFD700; --silver: #C0C0C0; --bronze: #cd7f32;
+        }
+
+        [data-theme="dark"] {
+            --primary: #129c9d; --secondary: #087071; --bg-light: #0f172a;
+            --text-dark: #f8fafc; --card-bg: rgba(30, 41, 59, 0.85);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; transition: background 0.3s, color 0.3s; }
+
+        body {
+            background-color: var(--bg-light); color: var(--text-dark);
+            background-image: radial-gradient(var(--secondary) 0.5px, transparent 0.5px), radial-gradient(var(--secondary) 0.5px, var(--bg-light) 0.5px);
+            background-size: 20px 20px; background-position: 0 0, 10px 10px; background-attachment: fixed;
+            min-height: 100vh; overflow-x: hidden;
+        }
+
+        /* Nav */
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; background: var(--card-bg); backdrop-filter: blur(15px); box-shadow: 0 4px 20px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .logo-text { font-size: 1.5rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .nav-actions { display: flex; gap: 15px; }
+        .btn-icon { background: rgba(8, 112, 113, 0.1); border: none; font-size: 1.2rem; color: var(--primary); width: 45px; height: 45px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.3s; text-decoration: none; }
+        .btn-icon:hover { background: var(--primary); color: white; transform: scale(1.1) rotate(5deg); }
+
+        /* Header */
+        .header-title { text-align: center; margin: 40px 0 20px; animation: fadeInDown 0.8s ease; }
+        .header-title h1 { font-size: 3rem; font-weight: 900; background: linear-gradient(45deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+        .header-title p { font-size: 1.2rem; opacity: 0.8; margin-top: 10px; }
+
+        /* Podium Section */
+        .podium-container { display: flex; justify-content: center; align-items: flex-end; gap: 15px; margin: 50px auto 60px; height: 280px; max-width: 800px; padding: 0 20px; perspective: 1000px; }
+        .podium-step { width: 30%; border-radius: 20px 20px 10px 10px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; position: relative; padding-top: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.15); animation: riseUp 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; opacity: 0; transform: translateY(100px); }
+        
+        .step-2 { height: 75%; background: linear-gradient(135deg, #e2e8f0, #94a3b8); animation-delay: 0.2s; border: 2px solid var(--silver); }
+        .step-1 { height: 100%; background: linear-gradient(135deg, #fef08a, #eab308); animation-delay: 0s; border: 2px solid var(--gold); box-shadow: 0 0 40px rgba(255, 215, 0, 0.4); z-index: 2; transform: translateZ(20px); }
+        .step-3 { height: 60%; background: linear-gradient(135deg, #fed7aa, #c2410c); animation-delay: 0.4s; border: 2px solid var(--bronze); }
+
+        .avatar { width: 70px; height: 70px; border-radius: 50%; background: white; border: 4px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.2); position: absolute; top: -40px; display: flex; justify-content: center; align-items: center; font-size: 2rem; font-weight: bold; color: var(--primary); font-family: 'Tajawal', sans-serif; }
+        .step-1 .avatar { width: 90px; height: 90px; top: -50px; font-size: 3rem; border-color: var(--gold); color: var(--gold); }
+        
+        .crown { position: absolute; top: -35px; font-size: 2.5rem; color: var(--gold); filter: drop-shadow(0 2px 5px rgba(0,0,0,0.3)); animation: float 2s ease-in-out infinite; }
+        
+        .podium-info { text-align: center; margin-top: 30px; color: #1e293b; }
+        .podium-info h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 5px; }
+        .podium-info .xp { font-weight: 900; font-size: 1.3rem; }
+        .podium-info .hours { font-size: 0.85rem; opacity: 0.9; font-weight: bold; margin-top: 5px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+
+        /* Leaderboard List */
+        .leaderboard-list { max-width: 800px; margin: 0 auto 50px; padding: 0 20px; }
+        .lb-item { background: var(--card-bg); margin-bottom: 15px; padding: 15px 25px; border-radius: 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 5px 15px rgba(0,0,0,0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); opacity: 0; animation: slideInRight 0.5s forwards; }
+        .lb-item:hover { transform: translateX(-10px) scale(1.02); box-shadow: 0 10px 25px rgba(8, 112, 113, 0.15); border-color: var(--primary); }
+        
+        .lb-item.current-user { border: 2px solid var(--accent); background: linear-gradient(90deg, rgba(255,159,28,0.1), var(--card-bg)); position: relative; overflow: hidden; }
+        .lb-item.current-user::before { content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); animation: shine 3s infinite; }
+        
+        .lb-rank { font-size: 1.5rem; font-weight: 900; color: var(--secondary); width: 40px; text-align: center; }
+        .lb-user-info { flex-grow: 1; padding: 0 20px; }
+        .lb-user-info h4 { font-size: 1.2rem; color: var(--text-dark); display: flex; align-items: center; gap: 10px; }
+        .lb-badge { font-size: 0.8rem; background: rgba(8, 112, 113, 0.1); color: var(--primary); padding: 3px 10px; border-radius: 12px; font-weight: bold; }
+        .lb-stats { display: flex; gap: 20px; text-align: left; }
+        .lb-stat-box { display: flex; flex-direction: column; align-items: center; }
+        .lb-stat-val { font-weight: 900; font-size: 1.2rem; color: var(--primary); }
+        .lb-stat-label { font-size: 0.8rem; opacity: 0.7; }
+
+        /* نظام الإشعارات (Toast Notifications) المبهر */
+        .toast-container { position: fixed; bottom: 30px; left: 30px; display: flex; flex-direction: column; gap: 15px; z-index: 999999; }
+        .toast { background: var(--card-bg); border-right: 5px solid var(--accent); padding: 15px 20px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 15px; backdrop-filter: blur(10px); transform: translateX(-150%); opacity: 0; transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); border: 1px solid rgba(0,0,0,0.05); min-width: 300px; }
+        .toast.show { transform: translateX(0); opacity: 1; }
+        .toast-icon { font-size: 1.8rem; color: var(--accent); animation: pulseIcon 2s infinite; }
+        .toast-content h4 { color: var(--primary); margin-bottom: 5px; font-size: 1.1rem; font-weight: 800; }
+        .toast-content p { color: var(--text-dark); font-size: 0.9rem; font-weight: 600; line-height: 1.4; }
+
+        /* Animations */
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes riseUp { to { opacity: 1; transform: translateY(0); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes shine { 100% { left: 200%; } }
+        @keyframes pulseIcon { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+        @media (max-width: 600px) {
+            .podium-container { height: 220px; align-items: flex-end; }
+            .avatar { width: 50px; height: 50px; font-size: 1.5rem; top: -25px; border-width: 2px; }
+            .step-1 .avatar { width: 70px; height: 70px; top: -35px; font-size: 2.2rem; }
+            .podium-info h3 { font-size: 0.85rem; }
+            .podium-info .xp { font-size: 1rem; }
+            .lb-stats { flex-direction: column; gap: 5px; align-items: flex-end; }
+            .lb-stat-label { display: none; }
+            .lb-stat-val { font-size: 1rem; }
+            .toast-container { left: 10px; bottom: 10px; right: 10px; }
+            .toast { min-width: auto; width: 100%; border-right: none; border-bottom: 5px solid var(--accent); transform: translateY(150%); }
+            .toast.show { transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="main.html" class="logo-text"><i class="fas fa-graduation-cap"></i><span>بوابة العاشر</span></a>
+        <div class="nav-actions">
+            <button class="btn-icon" onclick="toggleTheme()"><i class="fas fa-moon" id="themeIcon"></i></button>
+            <a href="main.html" class="btn-icon" title="العودة للرئيسية"><i class="fas fa-home"></i></a>
+        </div>
+    </nav>
+
+    <div class="header-title">
+        <h1>لوحة شرف العاشر <i class="fas fa-fire" style="color: #ff4757;"></i></h1>
+        <p>تُحسم المنافسة بالاستمرارية والإنجاز اليومي!</p>
+    </div>
+
+    <div class="podium-container" id="podiumContainer">
+        </div>
+
+    <div class="leaderboard-list" id="leaderboardList">
+        </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        let myName = localStorage.getItem('studentFullName') || "رياض عامر الرحبي"; 
+        let myTasks = JSON.parse(localStorage.getItem('myStats'))?.totalCompleted || 0;
+        let mySessions = parseInt(localStorage.getItem('pomodoroStats')) || 0;
+        let myHours = parseInt(localStorage.getItem('myAwardedHours')) || 0;
+        
+        let myXP = (myTasks * 10) + (mySessions * 50) + (myHours * 20);
+        if(myXP === 0) myXP = 120; // نقاط مبدئية للمنافسة
+
+        function getRankTitle(xp) {
+            if (xp >= 1500) return "أسطورة العاشر 👑";
+            if (xp >= 1000) return "عبقري المذاكرة 🚀";
+            if (xp >= 500) return "باحث نشيط 📚";
+            return "طالب مثابر 🌱";
+        }
+
+        // قاعدة بيانات المتصدرين (مع إضافة الأسماء المطلوبة)
+        let students = [
+            { name: "بتول المعمري", xp: 1650, hours: 50, isMe: false },
+            { name: "سعيد المحروقي", xp: 1450, hours: 42, isMe: false },
+            { name: "رهف المحروقي", xp: 1320, hours: 38, isMe: false },
+            { name: "فاطمة الزدجالي", xp: 1100, hours: 31, isMe: false },
+            { name: "أحمد عبدالله", xp: 980, hours: 28, isMe: false },
+            { name: "سارة الهاشمي", xp: 850, hours: 22, isMe: false },
+            { name: "محمد البلوشي", xp: 750, hours: 19, isMe: false },
+            { name: "عمر الفارسي", xp: 620, hours: 15, isMe: false },
+            { name: myName, xp: myXP, hours: myHours, isMe: true }
+        ];
+
+        // ترتيب القائمة حسب النقاط (XP)
+        students.sort((a, b) => b.xp - a.xp);
+
+        // --- نظام الإشعارات الذكي والمبهر ---
+        function showToast(title, message, iconClass) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `
+                <div class="toast-icon"><i class="${iconClass}"></i></div>
+                <div class="toast-content">
+                    <h4>${title}</h4>
+                    <p>${message}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+            
+            // تفعيل الأنيميشن للدخول
+            setTimeout(() => toast.classList.add('show'), 100);
+            
+            // إخفاء الإشعار بعد 6 ثوانٍ
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 500); // إزالة العنصر من الـ HTML
+            }, 6000);
+        }
+
+        // منطق تتبع المراكز وإرسال الإشعارات
+        let currentMyRank = students.findIndex(s => s.isMe) + 1;
+        let currentTop3Names = students.slice(0, 3).map(s => s.name).join(',');
+
+        let previousMyRank = localStorage.getItem('lb_previousRank');
+        let previousTop3Names = localStorage.getItem('lb_previousTop3');
+
+        // ننتظر قليلاً بعد تحميل الصفحة لكي يظهر الإشعار بشكل دراماتيكي
+        setTimeout(() => {
+            if (!previousTop3Names) {
+                // إشعار ترحيبي عند أول زيارة للمنصة
+                showToast("نظام الإشعارات مفعل 🔔", "سيصلك تنبيه تلقائي إذا تغيرت المراكز الأولى أو إذا تقدمت في الترتيب!", "fas fa-bell");
+            } else {
+                // التحقق من تغير في الصدارة (المراكز الثلاثة الأولى)
+                if (previousTop3Names !== currentTop3Names) {
+                    showToast("تحديث في الصدارة 🏆", "لقد حدث تغيير مثير في المراكز الثلاثة الأولى، تفقّد اللوحة الآن!", "fas fa-trophy");
+                }
+                
+                // التحقق من تقدم المستخدم
+                if (previousMyRank && currentMyRank < parseInt(previousMyRank)) {
+                    showToast("إنجاز جديد يا بطل 🚀", `عمل رائع! لقد تقدمت في الترتيب ووصلت للمركز ${currentMyRank}. استمر!`, "fas fa-level-up-alt");
+                }
+            }
+
+            // حفظ الحالة الحالية للمقارنة في الزيارة القادمة
+            localStorage.setItem('lb_previousRank', currentMyRank);
+            localStorage.setItem('lb_previousTop3', currentTop3Names);
+        }, 1200);
+
+        // --- بناء الواجهة (المنصة والقائمة) ---
+        const podiumContainer = document.getElementById('podiumContainer');
+        const listContainer = document.getElementById('leaderboardList');
+
+        const top3 = [students[1], students[0], students[2]]; // الثاني، الأول، الثالث
+
+        let podiumHTML = '';
+        top3.forEach((student, index) => {
+            if (!student) return;
+            const rankNumber = index === 0 ? 2 : index === 1 ? 1 : 3;
+            const stepClass = `step-${rankNumber}`;
+            const isMeTag = student.isMe ? '<br><span style="font-size:0.8rem; color:var(--primary); background:white; padding:2px 8px; border-radius:10px;">أنت 🎯</span>' : '';
+            const crown = rankNumber === 1 ? '<i class="fas fa-crown crown"></i>' : '';
+            
+            // استخدام الرقم بدلاً من الحروف بناءً على طلبك
+            podiumHTML += `
+                <div class="podium-step ${stepClass}">
+                    ${crown}
+                    <div class="avatar">${rankNumber}</div>
+                    <div class="podium-info">
+                        <h3>${student.name.split(' ')[0]} ${isMeTag}</h3>
+                        <div class="xp">${student.xp} <i class="fas fa-bolt" style="color:var(--accent); font-size:0.9rem;"></i></div>
+                        <div class="hours"><i class="fas fa-hourglass-half"></i> ${student.hours} س</div>
+                    </div>
+                </div>
+            `;
+        });
+        podiumContainer.innerHTML = podiumHTML;
+
+        let listHTML = '';
+        students.forEach((student, index) => {
+            const rank = index + 1;
+            const isMeClass = student.isMe ? 'current-user' : '';
+            const rankDisplay = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+            const badge = getRankTitle(student.xp);
+            const animDelay = (index * 0.1) + 's';
+
+            listHTML += `
+                <div class="lb-item ${isMeClass}" style="animation-delay: ${animDelay};">
+                    <div class="lb-rank">${rankDisplay}</div>
+                    <div class="lb-user-info">
+                        <h4>${student.name} ${student.isMe ? '<span style="font-size:0.7rem; background:var(--accent); color:white; padding:2px 6px; border-radius:8px;">أنت</span>' : ''}</h4>
+                        <span class="lb-badge">${badge}</span>
+                    </div>
+                    <div class="lb-stats">
+                        <div class="lb-stat-box">
+                            <span class="lb-stat-val">${student.hours} <i class="fas fa-clock" style="color:#94a3b8; font-size:0.9rem;"></i></span>
+                            <span class="lb-stat-label">ساعات</span>
+                        </div>
+                        <div class="lb-stat-box">
+                            <span class="lb-stat-val" style="color:var(--accent);">${student.xp} <i class="fas fa-fire"></i></span>
+                            <span class="lb-stat-label">نقاط الخبرة</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        listContainer.innerHTML = listHTML;
+
+        // السمة
+        function toggleTheme() {
+            let body = document.body, icon = document.getElementById('themeIcon');
+            if (body.getAttribute('data-theme') === 'dark') { body.removeAttribute('data-theme'); icon.className = 'fas fa-moon'; } 
+            else { body.setAttribute('data-theme', 'dark'); icon.className = 'fas fa-sun'; }
+        }
+    </script>
+</body>
+</html>
